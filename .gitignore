@@ -1,0 +1,36 @@
+# --- Documentos pesados excluidos ---
+*.pdf
+
+# --- Archivos temporales y generados de Xilinx / Vivado ---
+*.cache/
+*.runs/
+*.gen/
+*.hw/
+*.ipdefs/
+*.ip_user_files/
+*.sim/
+.Xil/
+vivado*.log
+vivado*.jou
+vivado*.str
+*.bit
+*.bin
+*.ltx
+*.xsa
+*.dcp
+
+# --- Archivos temporales de compilacion LaTeX ---
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+
+# --- Sistema operativo y editores ---
+.DS_Store
+Thumbs.db
+.vscode/
