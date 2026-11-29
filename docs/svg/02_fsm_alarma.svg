@@ -60,16 +60,15 @@
   <line x1="618" y1="115" x2="763" y2="115" class="line" marker-end="url(#arrow)"/>
   <text x="690" y="106" text-anchor="middle" class="lbl">t &gt;= 5 s</text>
 
-  <line x1="835" y1="163" x2="835" y2="357" class="line" marker-end="url(#arrow)"/>
-  <rect x="798" y="250" width="80" height="18" class="lbl-bg-w"/>
-  <text x="838" y="263" text-anchor="middle" class="lbl">1234# + BTN0</text>
+  <line x1="860" y1="163" x2="860" y2="357" class="line" marker-end="url(#arrow)"/>
+  <text x="828" y="253" text-anchor="middle" class="lbl">1234#</text>
+  <text x="828" y="267" text-anchor="middle" class="lbl">+ BTN0</text>
 
-  <line x1="885" y1="357" x2="885" y2="163" class="line" marker-end="url(#arrow)"/>
-  <text x="920" y="263" text-anchor="middle" class="lbl">t &gt;= 30 s</text>
+  <line x1="910" y1="357" x2="910" y2="163" class="line" marker-end="url(#arrow)"/>
+  <text x="945" y="263" text-anchor="middle" class="lbl">t &gt;= 30 s</text>
 
   <polyline points="795,152 795,310 585,310 585,358" class="line" marker-end="url(#arrow)"/>
-  <rect x="625" y="298" width="140" height="18" class="lbl-bg-w"/>
-  <text x="695" y="311" text-anchor="middle" class="lbl">gas &gt;= 20% o t &gt;= 60 s</text>
+  <text x="690" y="302" text-anchor="middle" class="lbl">gas &gt;= 20% o t &gt;= 60 s</text>
 
   <line x1="763" y1="405" x2="625" y2="405" class="line" marker-end="url(#arrow)"/>
   <text x="694" y="396" text-anchor="middle" class="lbl">gas &gt;= 20%</text>
@@ -78,8 +77,7 @@
   <text x="369" y="396" text-anchor="middle" class="lbl">gas &lt; 8%</text>
 
   <polyline points="775,142 775,244 265,244 265,360" class="line" marker-end="url(#arrow)"/>
-  <rect x="465" y="233" width="90" height="18" class="lbl-bg-w"/>
-  <text x="510" y="246" text-anchor="middle" class="lbl">gas &lt; 8%</text>
+  <text x="510" y="236" text-anchor="middle" class="lbl">gas &lt; 8%</text>
 
   <polyline points="855,453 855,498 215,498 215,453" class="line" marker-end="url(#arrow)"/>
   <text x="535" y="490" text-anchor="middle" class="lbl">gas &lt; 8%</text>

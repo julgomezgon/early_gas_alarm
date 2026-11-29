@@ -4,6 +4,7 @@
 **Plataforma:** Digilent Zybo Z7-10 (SoC Xilinx Zynq-7000 `xc7z010clg400-1`) · Vivado 2025.2 · Vitis · ESP32
 
 **Integrantes:**
+
 * Cristian Norbey Hernández Gualteros
 * Milton Nicolas Rincón Caicedo
 * Julian David Gomez Gonzalez
@@ -43,9 +44,11 @@ Los detectores domésticos convencionales únicamente emiten una alarma sonora l
 ## 2. Objetivos
 
 ### Objetivo General
+
 Diseñar, simular e implementar un sistema digital embebido sobre el SoC Zynq-7000 (Digilent Zybo Z7-10) capaz de detectar acumulaciones tempranas de gas combustible con compensación ambiental, gestionar una alarma escalonada local con restablecimiento seguro por clave y emitir notificaciones remotas vía Wi-Fi mediante un módulo ESP32.
 
 ### Objetivos Específicos
+
 * **Implementar en lógica programable (PL / Verilog a 100 MHz)** los controladores en tiempo real para el sensor DHT22 (protocolo 1-Wire), display TM1637 (protocolo serie de 2 hilos), teclado matricial, antirrebote del pulsador `BTN0`, verificador de clave (`1234#`) y máquina de estados de 6 estados de la alarma.
 * **Diseñar la arquitectura SoC en Vivado** interconectando el procesador ARM Cortex-A9 (PS) con la PL mediante bloques `AXI GPIO`, `XADC Wizard` y `AXI UART Lite`, resolviendo el cruce de eventos rápidos (`10 ns`) hacia el sondeo del procesador (`100 ms`) mediante registros *toggle*.
 * **Desarrollar el firmware en Vitis (C)** para la adquisición promediada del sensor MQ-6, interpolación bilineal de compensación climática $f(T, HR)$, cálculo de `ppm` y `% del LIE`, y protocolo *handshake* con el ESP32.
@@ -56,17 +59,7 @@ Diseñar, simular e implementar un sistema digital embebido sobre el SoC Zynq-70
 
 ## 3. Video de Funcionamiento
 
-> **[ESPACIO RESERVADO — VIDEO EN EDICIÓN]**  
-> *Una vez publicado el video de demostración (YouTube No listado o Google Drive con acceso público), reemplazar el enlace inferior:*
->
-> **Enlace al video:** `[Pegar aquí URL del video de funcionamiento]`
-
-**Funcionalidades cubiertas en la demostración:**
-* Calentamiento inicial del sensor MQ-6 y visualización en vivo de `ppm` en el display TM1637 y en la consola serial de Vitis.
-* Detección de fuga: transición `NORMAL → PRE (5 s) → LOCAL` (LED ámbar + buzzer intermitente).
-* Confirmación segura en dos pasos (`1234#` + `BTN0`) hacia `ATENDIDO` (silencio temporal de `30 s`) y rechazo de botón sin clave o clave incorrecta.
-* Escalamiento a `ESCALADO` (por tiempo `60 s` o por gas $\ge 20\,\%$ LIE): LED rojo, buzzer continuo y llegada de la notificación urgente al celular vía ESP32 (`ntfy`).
-* Descenso del gas ($< 8\,\%$ LIE) hacia `ESPERA`, rearme manual con `1234#` hacia `NORMAL` y llegada de la notificación `RESTABLECIDO`.
+ **Enlace al video:** `[Pegar aquí URL del video de funcionamiento]`
 
 ---
 
@@ -75,6 +68,7 @@ Diseñar, simular e implementar un sistema digital embebido sobre el SoC Zynq-70
 ### 4.1 Arquitectura General (PS + PL + Periféricos + ESP32)
 
 El diseño aprovecha la arquitectura heterogénea del **Zynq-7000** dividiendo las responsabilidades según las fortalezas de cada dominio:
+
 * **PS (ARM Cortex-A9 · `main_final.c`):** aritmética en punto flotante (`powf`, interpolación bilineal $f(T, HR)$), adquisición analógica por XADC, consola de diagnóstico y comunicación textual por UART con el ESP32.
 * **PL (FPGA a 100 MHz · `gas_alarm_pl.v`):** ejecución paralela y determinista de los 6 submódulos de E/S y de la máquina de estados de seguridad, sin depender de retardos o bloqueos de software.
 
@@ -124,9 +118,11 @@ El *Block Design* conecta el PS y la PL a través de `AXI SmartConnect`:
 Los **7 módulos Verilog** en [`fuentes/vivado/rtl/`](fuentes/vivado/rtl/) operan de forma síncrona sobre `clk = 100 MHz` y `rst_n` activo en bajo:
 
 #### Diagrama de Bloques RTL (`gas_alarm_pl.v`)
+
 ![Arquitectura de Bloques RTL](docs/svg/01_arquitectura_bloques_rtl.svg)
 
 #### Máquina de Estados de la Alarma (`alarm_fsm.v`)
+
 ![Máquina de Estados de la Alarma](docs/svg/02_fsm_alarma.svg)
 
 | Código | Estado | Condición / Comportamiento | LED Verde | LED Ámbar | LED Rojo | Buzzer | `remote_req` |
@@ -139,9 +135,11 @@ Los **7 módulos Verilog** en [`fuentes/vivado/rtl/`](fuentes/vivado/rtl/) opera
 | `5` | **`ESPERA`** | Gas $< 8\,\%$ LIE (histéresis `2 %`); exige `1234#` para volver a `NORMAL`. | `0` | Parpadeo `2 Hz` | `0` | `0` | `0` |
 
 #### Protocolos Serie en Hardware (`dht22_reader.v` y `tm1637_display.v`)
+
 ![Protocolos Serie en Hardware](docs/svg/03_protocolos_dht22_tm1637.svg)
 
 #### Módulos de Entrada y Validación (`button_pulse.v`, `keypad_scanner.v` y `code_checker.v`)
+
 ![Módulos de Entrada y Validación](docs/svg/04_teclado_codigo_boton.svg)
 
 #### Resumen de Módulos y Parámetros Configurables
@@ -156,8 +154,6 @@ Los **7 módulos Verilog** en [`fuentes/vivado/rtl/`](fuentes/vivado/rtl/) opera
 | [`code_checker.v`](fuentes/vivado/rtl/code_checker.v) | `code_checker` | Registro de desplazamiento de 4 nibbles BCD (`*` borra, `#` valida `count==4 && digits==16'h1234`). |
 | [`button_pulse.v`](fuentes/vivado/rtl/button_pulse.v) | `button_pulse` | Sincronizador 2-FF + antirrebote de `DEBOUNCE_MS=20` ms + pulso de 1 ciclo en flanco de subida. |
 
-*(También está disponible el visor interactivo offline [`docs/diagramas_rtl.html`](docs/diagramas_rtl.html), el archivo fuente editable [`docs/diagramas_rtl.drawio`](docs/diagramas_rtl.drawio) y la guía detallada [`docs/explicacion_rtl.md`](docs/explicacion_rtl.md)).*
-
 ---
 
 ### 5.2 Firmware en Vitis — Procesador ARM (PS)
@@ -169,14 +165,24 @@ El software embebido en [`fuentes/vitis/main_final.c`](fuentes/vitis/main_final.
    $$V_{R_L} = V_{\text{pin}} \cdot \frac{R_{\text{top}} + R_{\text{bot}}}{R_{\text{bot}}}$$
 3. **Resistencia del sensor $R_s$** (con $V_C = 4{,}87\text{ V}$ y $R_L = 1000\,\Omega$):
    $$R_s = \left(\frac{V_C}{V_{R_L}} - 1\right) \cdot R_L$$
-4. **Compensación por temperatura y humedad $f(T, HR)$:** interpolación bilineal sobre las curvas de la Fig. 4 del datasheet del MQ-6 ($30\,\%$, $60\,\%$ y $85\,\%$ HR entre $-10\,^\circ\text{C}$ y $50\,^\circ\text{C}$) usando $T$ y $HR$ leídos desde `to_ps_0`:
+4. **Compensación por temperatura y humedad $f(T, HR)$:** se corrige la deriva climática usando $T$ y $HR$ leídos desde el DHT22 (`to_ps_0`):
    $$\text{ratio} = \frac{R_s / R_0}{f(T, HR)}, \qquad R_0 = 3606\,\Omega$$
 5. **Conversión a `ppm` y `% del LIE` (butano, $\text{LIE} = 16\,000\text{ ppm}$):**
    $$\text{ppm} = 51{,}3 \cdot \text{ratio}^{-1{,}313}, \qquad \%\,\text{LIE} = \frac{\text{ppm}}{16\,000} \times 100$$
 
+#### ¿Cómo se equilibra la lectura del MQ-6 con la temperatura y la humedad?
+
+Los sensores de gas de óxido metálico ($\text{SnO}_2$) como el **MQ-6** modifican su resistencia interna $R_s$ no solo ante el gas, sino también frente a cambios ambientales: a mayor temperatura y humedad relativa, $R_s$ disminuye aun en aire limpio. Según la **Fig. 4 del datasheet del MQ-6**, el factor de variación pasa de **$1{,}71$** (en ambiente frío y seco: $-10\,^\circ\text{C}$, $30\,\%$ HR) hasta **$0{,}64$** (en ambiente cálido y húmedo: $50\,^\circ\text{C}$, $85\,\%$ HR). Sin compensación, el clima puede provocar falsas alarmas o subestimar una fuga real.
+
+Para compensarlo en tiempo real, `main_final.c` aplica un proceso en tres pasos:
+* **Tablas de referencia del fabricante (`F30`, `F60`, `F85`):** se cargan las tres curvas experimentales de $R_s / R_{s0}$ frente a temperatura (13 puntos entre $-10\,^\circ\text{C}$ y $50\,^\circ\text{C}$ cada $5\,^\circ\text{C}$) para humedades del $30\,\%$, $60\,\%$ y $85\,\%$ HR.
+* **Interpolación bilineal (`interp_t` y `factor_th`):** con la temperatura $T$ medida por el DHT22 se interpola linealmente cada una de las tres curvas (`a30`, `a60`, `a85`), y luego se interpola linealmente entre esas curvas según la humedad relativa $HR$ medida, obteniendo el factor de corrección $f(T, HR)$.
+* **Normalización tanto en calibración como en operación:** durante la calibración en aire limpio se calcula $R_0 = R_s / f(T, HR)$ para referenciar el sensor a las condiciones estándar ($20\,^\circ\text{C}$ y $55\,\%$ HR, donde $f \approx 1$). Luego, en operación normal, dividir $R_s / R_0$ entre $f(T, HR)$ cancela el efecto del clima antes de evaluar la curva de concentración de butano (Fig. 3).
+
 ![Flujo del Firmware en Vitis y Puente Wi-Fi ESP32](docs/svg/06_flujo_ps_esp32.svg)
 
 Adicionalmente, la carpeta [`fuentes/vitis/pruebas/`](fuentes/vitis/pruebas/) conserva los programas de apoyo usados durante la integración:
+
 * [`mq6_r0.c`](fuentes/vitis/pruebas/mq6_r0.c): medición y verificación de estabilidad de $R_0$ en aire limpio.
 * [`main_con_simulacion.c`](fuentes/vitis/pruebas/main_con_simulacion.c): guion de concentración simulada para probar toda la cadena FSM → buzzer → ESP32 sin gas real.
 * [`uart_esp32_test.c`](fuentes/vitis/pruebas/uart_esp32_test.c): prueba aislada del enlace UART Zybo ↔ ESP32.
@@ -193,16 +199,18 @@ El sketch [`fuentes/esp32/esp32_gas_alarm/esp32_gas_alarm.ino`](fuentes/esp32/es
 | **Zybo → ESP32** | `RESTABLECIDO\n` | Publica confirmación de retorno a estado `NORMAL`. |
 | **ESP32 → Zybo** | `OK\n` / `ERR\n` | Confirma HTTP 200 (activa `remote_sent = 1`) o notifica fallo para reintentar tras `15 s`. |
 
-> **Configuración antes de compilar:** por seguridad, las credenciales en `esp32_gas_alarm.ino` se entregaron con marcadores (`TU_SSID_WIFI`, `TU_PASSWORD_WIFI`, `tu_tema_ntfy_privado`). Sustitúyelos por tu red Wi-Fi y tema de la app **ntfy** antes de cargar al ESP32.
+> **Configuración antes de compilar:** por seguridad, las credenciales en `esp32_gas_alarm.ino` se entregaron con marcadores (`TU_SSID_WIFI`, `TU_PASSWORD_WIFI`, `tu_tema_ntfy_privado`).
 
 ---
 
 ### 5.4 Guía para Reproducir el Diseño
 
 1. **Clonar en una ruta corta en Windows** (evita el límite de 260 caracteres al sintetizar IPs de Vivado):
+
    ```powershell
    git clone https://github.com/julgomezgon/early_gas_alarm.git C:\early_gas_alarm
    ```
+
 2. **Vivado 2025.2 (Hardware PL + SoC):**
    * **Opción A (Proyecto listo):** abrir `C:\early_gas_alarm\early_gas_alarm\early_gas_alarm.xpr`, actualizar los fuentes RTL desde `fuentes/vivado/rtl/` si se desea la última revisión de `alarm_fsm.v`/`gas_alarm_pl.v`, generar el *HDL Wrapper* (`gas_alarm_blocks.bd` → *Create HDL Wrapper*), ejecutar **Generate Bitstream** y luego **File → Export → Export Hardware (Include bitstream)** para obtener el archivo `.xsa`.
    * **Opción B (Desde script TCL):** crear un proyecto para `xc7z010clg400-1` (Zybo Z7-10), añadir `fuentes/vivado/rtl/*.v` y `fuentes/vivado/constraints/gas_alarm_zybo_z7_10.xdc`, y ejecutar `source fuentes/vivado/bd/gas_alarm_blocks.tcl` en la consola TCL de Vivado.
@@ -212,6 +220,7 @@ El sketch [`fuentes/esp32/esp32_gas_alarm/esp32_gas_alarm.ino`](fuentes/esp32/es
 4. **ESP32 (Arduino IDE):**
    * Abrir [`fuentes/esp32/esp32_gas_alarm/esp32_gas_alarm.ino`](fuentes/esp32/esp32_gas_alarm/esp32_gas_alarm.ino), configurar `WIFI_SSID`, `WIFI_PASSWORD` y `NTFY_TOPIC`, y cargar al ESP32 DevKit.
 5. **Simulación RTL sin hardware (Icarus Verilog):**
+
    ```powershell
    iverilog -g2005 -o sim_top.vvp fuentes/vivado/sim/tb_gas_alarm_pl.v fuentes/vivado/sim/IOBUF_sim.v fuentes/vivado/rtl/*.v
    vvp sim_top.vvp
@@ -306,11 +315,13 @@ Se ejecutaron los bancos de pruebas unitarios e integrales ubicados en [`fuentes
 ## 7. Conclusiones y Trabajo Futuro
 
 ### Conclusiones
+
 1. **Partición HW/SW efectiva en Zynq-7000:** delegar los cálculos de punto flotante y el enlace UART/ESP32 al procesador ARM (PS), mientras la FPGA (PL) opera los 6 submódulos de periféricos y la FSM en paralelo a `100 MHz`, permitió lograr temporización precisa al microsegundo y respuesta determinista sin bloqueos.
 2. **Robustez frente a fallos y falsas alarmas:** el filtro temporal de `5 s` en `PRE`, la histéresis del `2 %` (`10 %` vs. `< 8 %`), los sincronizadores de doble flip-flop en entradas asíncronas, los *timeouts* de `200 µs` con *checksum* en el DHT22 y la confirmación en dos pasos (`1234#` + `BTN0`) con silencio temporal de `30 s` aseguran confiabilidad operativa.
 3. **Cruce limpio entre dominios de velocidad:** empaquetar las señales en 3 registros AXI GPIO de 32 bits con bits *toggle* eliminó la pérdida de pulsos de `10 ns` frente al ciclo de sondeo de `100 ms` en Vitis, y la instanciación explícita de `IOBUF` aseguró el correcto funcionamiento bidireccional en colector abierto dentro del *Block Design*.
 
 ### Trabajo Futuro
+
 * Permitir la **actualización dinámica de la contraseña** desde el PS o el teclado sin requerir resíntesis del parámetro `RESET_CODE`.
 * Incorporar una **salida de actuación automática (relé)** en `alarm_fsm.v` para cerrar una electroválvula de gas o encender un extractor de aire en estados `LOCAL` y `ESCALADO`.
 * Sustituir el sondeo de `100 ms` por **interrupciones (`IRQ`)** hacia el ARM y almacenar la calibración $R_0$ en memoria no volátil.
@@ -325,10 +336,7 @@ early_gas_alarm/
 ├── README.md                                  # Informe principal del proyecto
 ├── .gitignore                                 # Exclusión de temporales Vivado/Vitis/LaTeX
 ├── informe_avance_digital2.tex                # Informe técnico de avance en LaTeX
-├── docs/                                      # Diagramas y documentación técnica
-│   ├── explicacion_rtl.md                     # Guía detallada de los 7 módulos RTL
-│   ├── diagramas_rtl.html                     # Visor interactivo offline (descarga PNG/SVG)
-│   ├── diagramas_rtl.drawio                   # Fuente editable en draw.io
+├── docs/                                      # Diagramas del sistema y RTL
 │   └── svg/                                   # 7 diagramas vectoriales (sistema, RTL, FSM, PS)
 │       ├── 00_arquitectura_general_sistema.svg
 │       ├── 01_arquitectura_bloques_rtl.svg
