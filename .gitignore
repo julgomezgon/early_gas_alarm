@@ -16,8 +16,24 @@ vivado*.str
 *.bit
 *.bin
 *.ltx
-*.xsa
 *.dcp
+# Nota: *.xsa se deja habilitado por si se desea versionar la exportacion de hardware para Vitis
+
+# --- Archivos temporales de Vitis / Eclipse ---
+.metadata/
+.analytics/
+_ide/
+Debug/
+Release/
+*.elf
+*.o
+*.d
+
+# --- Simulacion Icarus Verilog ---
+*.vvp
+*.vcd
+*.pb
+*.wdb
 
 # --- Archivos temporales de compilacion LaTeX ---
 *.aux
@@ -33,4 +49,5 @@ vivado*.str
 # --- Sistema operativo y editores ---
 .DS_Store
 Thumbs.db
+Desktop.ini
 .vscode/
